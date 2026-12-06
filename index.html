@@ -1,4 +1,4 @@
-<!-- V2.5.0 -->
+<!-- V2.5.1 -->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl" data-theme="navy">
 <head>
@@ -14,9 +14,6 @@
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" href="./icon.png" type="image/png">
   <link rel="apple-touch-icon" href="./icon.png">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/cropperjs@1.6.2/dist/cropper.min.css">
-  <script defer src="https://cdn.jsdelivr.net/npm/cropperjs@1.6.2/dist/cropper.min.js"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.2/Sortable.min.js"></script>
   <style>
     /* =========================================
        1. CSS VARIABLES & 4 BUILT-IN THEMES
@@ -565,6 +562,81 @@
         border-color: var(--accent);
         background-color: var(--bg-elevated);
         color: var(--accent);
+      }
+    }
+
+    .app-update-wrap {
+      width: 100%;
+      max-width: 820px;
+      margin: 0.4rem auto 0;
+      padding: 0 0.9rem;
+    }
+
+    .app-update-wrap[hidden] {
+      display: none;
+    }
+
+    .app-update-banner {
+      width: 100%;
+      padding: 0.6rem 0.85rem;
+      border-radius: 14px;
+      background-color: var(--bg-card);
+      border: 1px solid var(--badge-soft-border);
+      box-shadow: var(--shadow-card);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.55rem;
+    }
+
+    .app-update-text {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.4;
+      flex: 1 1 200px;
+      min-width: 0;
+      overflow-wrap: anywhere;
+      unicode-bidi: plaintext;
+    }
+
+    .app-update-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      flex-shrink: 0;
+    }
+
+    .app-update-now-btn,
+    .app-update-later-btn {
+      min-height: 44px;
+      padding: 0 0.88rem;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .app-update-now-btn {
+      background-color: var(--accent);
+      color: var(--accent-text);
+      border: 1px solid transparent;
+    }
+
+    .app-update-later-btn {
+      background-color: var(--bg-elevated);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-color);
+    }
+
+    @media (hover: hover) {
+      .app-update-now-btn:hover:not(:disabled) {
+        background-color: var(--accent-hover);
+      }
+      .app-update-later-btn:hover:not(:disabled) {
+        border-color: var(--accent);
+        color: var(--text-primary);
       }
     }
 
@@ -1140,6 +1212,15 @@
       line-height: 1.3;
       unicode-bidi: plaintext;
       min-width: 0;
+      text-decoration: none;
+    }
+
+    .drawer-dev-label.is-static {
+      pointer-events: none;
+      cursor: default;
+    }
+
+    .drawer-dev-label.is-link {
       cursor: pointer;
     }
 
@@ -1151,6 +1232,7 @@
     }
 
     .drawer-version-badge {
+      position: relative;
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -1170,12 +1252,24 @@
       cursor: pointer;
     }
 
+    .drawer-version-badge.has-update-dot::after {
+      content: '';
+      position: absolute;
+      top: -2px;
+      inset-inline-end: -2px;
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background-color: var(--accent);
+      border: 1.5px solid var(--bg-card);
+    }
+
     @media (hover: hover) {
       .drawer-version-badge:hover {
         border-color: var(--accent);
         color: var(--accent);
       }
-      .drawer-dev-label:hover {
+      .drawer-dev-label.is-link:hover {
         color: var(--text-primary);
       }
     }
@@ -3669,10 +3763,10 @@
           <div class="backup-status-msg" id="backupStatusMsg"></div>
         </div>
 
-        <!-- 6. Sidebar Footer: Developer Identity & Version Badge (Shortcuts to Dev Notes) -->
+        <!-- 6. Sidebar Footer: Developer Signature & Version Update Trigger -->
         <div class="drawer-footer" id="drawerFooter">
-          <span class="drawer-dev-label" id="drawerDevLabel" role="button" tabindex="0" dir="auto">تطوير MiniDev <span class="drawer-emoji-iso">🧑🏻‍💻</span></span>
-          <button type="button" class="drawer-version-badge" id="drawerVersionBadge" dir="ltr">v2.5.0</button>
+          <span class="drawer-dev-label is-static" id="drawerDevLabel" dir="auto">تطوير MiniDev <span class="drawer-emoji-iso">🧑🏻‍💻</span></span>
+          <button type="button" class="drawer-version-badge" id="drawerVersionBadge" dir="ltr">v2.5.1</button>
         </div>
       </div>
     </div>
@@ -3697,6 +3791,17 @@
     <button type="button" class="notif-activate-bar" id="notifActivateBar">
       <span id="notifActivateBarText" dir="auto">🔔 اضغط لتفعيل تنبيهات مواعيدك</span>
     </button>
+  </div>
+
+  <!-- USER-CONSENT APP UPDATE BANNER -->
+  <div class="app-update-wrap" id="appUpdateWrap" hidden>
+    <div class="app-update-banner" id="appUpdateBanner" role="region" aria-live="polite">
+      <div class="app-update-text" id="appUpdateText" dir="auto">يتوفر تحديث جديد</div>
+      <div class="app-update-actions">
+        <button type="button" class="app-update-now-btn" id="appUpdateNowBtn">تحديث الآن</button>
+        <button type="button" class="app-update-later-btn" id="appUpdateLaterBtn">لاحقاً</button>
+      </div>
+    </div>
   </div>
 
   <!-- MAIN CALM FOCUS WORKSPACE -->
@@ -3884,7 +3989,7 @@
   </div>
 
   <!-- TRASH / DELETED HISTORY MODAL -->
-  <div class="modal-backdrop" id="trashModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="trashModalTitle">
+  <div class="modal-backdrop sub-modal-backdrop" id="trashModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="trashModalTitle">
     <div class="vault-modal" id="trashModalCard">
       <div class="vault-header">
         <h2 class="vault-title">
@@ -4159,16 +4264,19 @@
       const DEVELOPER_NOTES_TEXT_EN = `• The "📅 Sync with Phone Calendar" toggle adapts to your device: it opens the Share Sheet on iPhone and downloads a clean (\u2066.ics\u2069) reminder prefixed with (FocusSpot -) on Android & PC—with dual alerts (30 min before and at event time). You can toggle it off temporarily when batch-adding tasks.
 • All tasks and templates stay 100% local on your device without accounts or servers. Export a JSON backup periodically for peace of mind.`;
 
-      const DEVELOPER_UPDATES_TEXT = `• إضافة «سجل المحذوفات 🗑️» في القائمة الجانبية للاحتفاظ بالمهام المنتظرة والإنجازات والقوالب المحذوفة تلقائياً لمدة 30 يوماً مع إمكانية الاستعادة الكاملة بكل تفاصيلها ومواعيدها دون مسح.
-• إضافة نافذة اختيار ذكية عند استعادة النسخة الاحتياطية (دمج مع الموجود أو استبدال الكل) لحماية بياناتك الحالية، وإصلاح منبه الرعشة الحر ليكون الحد الأدنى 1، وإعادة ضبط الطي التلقائي عند الخروج والدخول لقائمة المهمات وتحسين التخطيط في اللغتين العربية والإنجليزية.`;
+      const DEVELOPER_UPDATES_TEXT = `• فتح سجل المحذوفات فوق القائمة الجانبية كطبقة فرعية بحيث يعود بك الإغلاق أو الرجوع خطوة واحدة إلى القائمة بأمان دون الخروج من التطبيق.
+• تحسين ترتيب حفظ النسخة الاحتياطية JSON للحفاظ على صلاحية اختيار مكان الحفظ، وإزالة روابط الشبكة الحاجزة مع تفعيل الفتح اللحظي من الكاش وتنبيه التحديث الذكي بموافقتك.`;
 
-      const DEVELOPER_UPDATES_TEXT_EN = `• Added Deleted History (Trash 🗑️) in the sidebar with 30-day automatic retention and 100% full-fidelity restore (keeping all notes, sub-tasks & deadlines intact).
-• Added a Merge vs. Replace prompt when importing JSON backups, clamped Visual Glitch custom timing to minimum 1, added clean default collapse reset on reopening Task List, updated notification icons to PNG, and refined button/card layouts across Arabic & English.`;
+      const DEVELOPER_UPDATES_TEXT_EN = `• Trash History now opens cleanly above the sidebar drawer so closing or pressing Back returns one step to the drawer without leaving the app.
+• Improved JSON backup save ordering to preserve file-picker activation, removed render-blocking external links for instant offline-first launch, and added user-consent update checking.`;
       /* ===================================================================== */
 
       /* =========================================
          1. CENTRAL THEMES REGISTRY, TRANSLATIONS & CONFIG
          ========================================= */
+      const APP_VERSION = '2.5.1';
+      const DEV_PORTFOLIO_URL = '';
+
       const THEMES = {
         navy: { id: 'navy', themeColor: '#0b1320', bodyBg: '#0b1320' },
         dark: { id: 'dark', themeColor: '#000000', bodyBg: '#000000' },
@@ -4193,7 +4301,15 @@
           rotateLeftCropAria: 'تدوير يسار 90 درجة',
           saveCropBtn: '✓ تم',
           devByPrefix: 'تطوير MiniDev',
-          versionBadgeText: 'v2.5.0',
+          versionBadgeText: 'v2.5.1',
+          updateAvailableBanner: (ver, size) => size ? `يتوفر تحديث جديد (v${ver} • ~${size})` : `يتوفر تحديث جديد (v${ver})`,
+          updateNowBtn: 'تحديث الآن',
+          updateUpdatingBtn: 'جاري التحديث...',
+          updateLaterBtn: 'لاحقاً',
+          updateUpToDateToast: (ver) => `أنت على أحدث إصدار (v${ver}) ✓`,
+          updateCheckFailedToast: 'تعذر التحقق من التحديثات حالياً',
+          updateApplyFailedToast: 'تعذر إكمال التحديث، تم الاحتفاظ بنسختك الحالية',
+          updateLocalFileToast: 'التطبيق يعمل من ملف محلي بدون سيرفر تحديثات',
           menuAria: 'القائمة الرئيسية',
           menuThemesTitle: 'الثيمات',
           menuLangTitle: 'اللغة',
@@ -4483,7 +4599,15 @@
           rotateLeftCropAria: 'Rotate left 90 degrees',
           saveCropBtn: '✓ Done',
           devByPrefix: 'Developed by MiniDev',
-          versionBadgeText: 'v2.5.0',
+          versionBadgeText: 'v2.5.1',
+          updateAvailableBanner: (ver, size) => size ? `New update available (v${ver} • ~${size})` : `New update available (v${ver})`,
+          updateNowBtn: 'Update Now',
+          updateUpdatingBtn: 'Updating...',
+          updateLaterBtn: 'Later',
+          updateUpToDateToast: (ver) => `You're on the latest version (v${ver}) ✓`,
+          updateCheckFailedToast: "Couldn't check for updates right now",
+          updateApplyFailedToast: 'Update could not complete; keeping current version',
+          updateLocalFileToast: 'Running from a local file without an update server',
           menuAria: 'Main Menu',
           menuThemesTitle: 'Themes',
           menuLangTitle: 'Language',
@@ -6815,6 +6939,12 @@
         drawerDevLabel: document.getElementById('drawerDevLabel'),
         drawerVersionBadge: document.getElementById('drawerVersionBadge'),
 
+        appUpdateWrap: document.getElementById('appUpdateWrap'),
+        appUpdateBanner: document.getElementById('appUpdateBanner'),
+        appUpdateText: document.getElementById('appUpdateText'),
+        appUpdateNowBtn: document.getElementById('appUpdateNowBtn'),
+        appUpdateLaterBtn: document.getElementById('appUpdateLaterBtn'),
+
         devNotesMenuBtn: document.getElementById('devNotesMenuBtn'),
         devNotesMenuBtnText: document.getElementById('devNotesMenuBtnText'),
         trashMenuBtn: document.getElementById('trashMenuBtn'),
@@ -7060,14 +7190,32 @@
          6B. BACK ONE STEP (HISTORY API LAYER STACK)
          ========================================= */
       const openLayerStack = [];
-      let suppressingPopstateClose = false;
+      let pushedHistoryDepth = 0;
+      let pendingSilentPopCount = 0;
 
       function pushLayerHistory(layerName) {
         if (openLayerStack[openLayerStack.length - 1] === layerName) return;
         openLayerStack.push(layerName);
         try {
           window.history.pushState(
-            { nuqtatLayer: layerName, depth: openLayerStack.length },
+            { nuqtatApp: true, nuqtatLayer: layerName, depth: openLayerStack.length },
+            '',
+            window.location.href
+          );
+          pushedHistoryDepth += 1;
+        } catch (_) {}
+      }
+
+      function replaceLayerHistory(oldLayerName, nextLayerName) {
+        const idx = openLayerStack.lastIndexOf(oldLayerName);
+        if (idx === -1) {
+          pushLayerHistory(nextLayerName);
+          return;
+        }
+        openLayerStack.splice(idx, openLayerStack.length - idx, nextLayerName);
+        try {
+          window.history.replaceState(
+            { nuqtatApp: true, nuqtatLayer: nextLayerName, depth: openLayerStack.length },
             '',
             window.location.href
           );
@@ -7079,16 +7227,18 @@
         if (idx === -1) return;
         const stepsAbove = openLayerStack.length - idx;
         openLayerStack.splice(idx);
-        if (stepsAbove > 0 && window.history && typeof window.history.go === 'function') {
-          suppressingPopstateClose = true;
+        const safeSteps = Math.min(stepsAbove, pushedHistoryDepth);
+        if (safeSteps > 0 && window.history && typeof window.history.go === 'function') {
+          pushedHistoryDepth = Math.max(0, pushedHistoryDepth - safeSteps);
+          pendingSilentPopCount += 1;
           try {
-            window.history.go(-stepsAbove);
+            window.history.go(-safeSteps);
           } catch (_) {
-            suppressingPopstateClose = false;
+            pendingSilentPopCount = Math.max(0, pendingSilentPopCount - 1);
           }
           setTimeout(() => {
-            suppressingPopstateClose = false;
-          }, 80);
+            pendingSilentPopCount = Math.max(0, pendingSilentPopCount - 1);
+          }, 250);
         }
       }
 
@@ -7117,10 +7267,11 @@
       }
 
       window.addEventListener('popstate', () => {
-        if (suppressingPopstateClose) {
-          suppressingPopstateClose = false;
+        if (pendingSilentPopCount > 0) {
+          pendingSilentPopCount -= 1;
           return;
         }
+        pushedHistoryDepth = Math.max(0, pushedHistoryDepth - 1);
         if (openLayerStack.length > 0) {
           const topLayer = openLayerStack.pop();
           applyTopLayerCloseOnly(topLayer);
@@ -8011,7 +8162,10 @@
       }
 
       function openTaskPickerModal(slotIndex, mode = 'select') {
-        closeDrawerMenu(false);
+        const drawerWasOpen = openLayerStack.includes('drawer') || els.drawerMenu.classList.contains('open');
+        if (drawerWasOpen) {
+          closeDrawerMenu(true);
+        }
         openReorderSlot = null;
         pickerTargetSlot = slotIndex;
         pickerMode = mode;
@@ -8023,7 +8177,11 @@
         if (els.taskPickerBody) {
           els.taskPickerBody.scrollTop = 0;
         }
-        pushLayerHistory('taskPicker');
+        if (drawerWasOpen) {
+          replaceLayerHistory('drawer', 'taskPicker');
+        } else {
+          pushLayerHistory('taskPicker');
+        }
       }
 
       function closeTaskPickerModal(fromPopstate = false) {
@@ -8982,6 +9140,16 @@
           notifBar.classList.remove('visible');
         }
 
+        const updateWrap = clone.querySelector('#appUpdateWrap');
+        if (updateWrap) {
+          updateWrap.setAttribute('hidden', '');
+        }
+
+        const verBadge = clone.querySelector('#drawerVersionBadge');
+        if (verBadge) {
+          verBadge.classList.remove('has-update-dot');
+        }
+
         const devNotesBtn = clone.querySelector('#devNotesMenuBtn');
         if (devNotesBtn) {
           devNotesBtn.classList.remove('has-unread-pulse');
@@ -9119,7 +9287,7 @@
           state.slots[2] || null
         ];
         const payload = {
-          version: '2.5.0',
+          version: APP_VERSION,
           scope: 'tasks-only',
           exportedAt: new Date().toISOString(),
           slotCount: state.slotCount,
@@ -9182,15 +9350,16 @@
             await writable.write(jsonStr);
             await writable.close();
             showBackupNotice(t('exportSuccessMsg'), false);
-            return;
+            return 'saved';
           } catch (err) {
             if (err && err.name === 'AbortError') {
-              return;
+              return 'cancelled';
             }
           }
         }
 
         triggerDirectJsonDownload(fileBaseName, jsonStr);
+        return 'saved';
       }
 
       function openImportChoiceModal(rawData) {
@@ -9393,11 +9562,34 @@
         els.rotateLeftCropBtn.setAttribute('aria-label', t('rotateLeftCropAria'));
         els.saveCropBtn.textContent = t('saveCropBtn');
 
+        const portfolioUrl = typeof DEV_PORTFOLIO_URL === 'string' ? DEV_PORTFOLIO_URL.trim() : '';
+        if (portfolioUrl && els.drawerDevLabel.tagName !== 'A') {
+          const linkEl = document.createElement('a');
+          linkEl.id = 'drawerDevLabel';
+          linkEl.className = 'drawer-dev-label is-link';
+          linkEl.setAttribute('dir', 'auto');
+          linkEl.href = portfolioUrl;
+          linkEl.target = '_blank';
+          linkEl.rel = 'noopener noreferrer';
+          els.drawerDevLabel.replaceWith(linkEl);
+          els.drawerDevLabel = linkEl;
+        } else if (!portfolioUrl && els.drawerDevLabel.tagName !== 'SPAN') {
+          const spanEl = document.createElement('span');
+          spanEl.id = 'drawerDevLabel';
+          spanEl.className = 'drawer-dev-label is-static';
+          spanEl.setAttribute('dir', 'auto');
+          els.drawerDevLabel.replaceWith(spanEl);
+          els.drawerDevLabel = spanEl;
+        }
+
         if (els.drawerDevLabel.dataset.lang !== state.lang) {
           els.drawerDevLabel.innerHTML = `${t('devByPrefix')} <span class="drawer-emoji-iso">🧑🏻‍💻</span>`;
           els.drawerDevLabel.dataset.lang = state.lang;
         }
         els.drawerVersionBadge.textContent = t('versionBadgeText');
+        if (typeof syncAppUpdateBannerTexts === 'function') {
+          syncAppUpdateBannerTexts();
+        }
 
         els.langArBtn.classList.toggle('active', state.lang === 'ar');
         els.langEnBtn.classList.toggle('active', state.lang === 'en');
@@ -9874,6 +10066,8 @@
         autoResizeNoteTextarea();
       }
 
+      let vanillaQueueDragCleanup = null;
+
       function destroyQueueSortable() {
         if (queueSortableInstance) {
           try {
@@ -9881,13 +10075,99 @@
           } catch (_) {}
           queueSortableInstance = null;
         }
+        if (typeof vanillaQueueDragCleanup === 'function') {
+          vanillaQueueDragCleanup();
+          vanillaQueueDragCleanup = null;
+        }
+      }
+
+      function initVanillaQueueDrag() {
+        if (!els.queueList) return;
+        let dragEl = null;
+        let dragTier = '';
+        let activePointerId = null;
+
+        const onPointerMove = (e) => {
+          if (!dragEl) return;
+          const siblings = Array.from(
+            els.queueList.querySelectorAll(`.list-item[data-draggable="1"][data-tier="${dragTier}"]`)
+          );
+          for (const sibling of siblings) {
+            if (sibling === dragEl) continue;
+            const rect = sibling.getBoundingClientRect();
+            const midY = rect.top + rect.height / 2;
+            if (e.clientY < midY && sibling.compareDocumentPosition(dragEl) & Node.DOCUMENT_POSITION_FOLLOWING) {
+              els.queueList.insertBefore(dragEl, sibling);
+              break;
+            }
+            if (e.clientY > midY && sibling.compareDocumentPosition(dragEl) & Node.DOCUMENT_POSITION_PRECEDING) {
+              els.queueList.insertBefore(dragEl, sibling.nextSibling);
+              break;
+            }
+          }
+        };
+
+        const finishDrag = () => {
+          if (!dragEl) return;
+          dragEl.classList.remove('sortable-chosen-calm');
+          dragEl.style.minHeight = '';
+          const prevIds = getFilteredTasks(getOrderedQueueForDisplay(), activeQueueFilter).map(item => item.id);
+          const nextIds = Array.from(els.queueList.querySelectorAll('.list-item'))
+            .map(el => el.dataset.taskId)
+            .filter(Boolean);
+
+          dragEl = null;
+          dragTier = '';
+          activePointerId = null;
+          window.removeEventListener('pointermove', onPointerMove);
+          window.removeEventListener('pointerup', finishDrag);
+          window.removeEventListener('pointercancel', finishDrag);
+
+          if (nextIds.length === prevIds.length && applyTieredReorderedIds(prevIds, nextIds)) {
+            renderAll(false);
+          } else {
+            renderVaultLists();
+          }
+        };
+
+        const onPointerDown = (e) => {
+          const handle = e.target && e.target.closest ? e.target.closest('.drag-handle') : null;
+          if (!handle) return;
+          const item = handle.closest('.list-item[data-draggable="1"]');
+          if (!item || !els.queueList.contains(item)) return;
+          e.preventDefault();
+          dragEl = item;
+          dragTier = item.dataset.tier || '';
+          activePointerId = e.pointerId;
+          const h = item.getBoundingClientRect().height;
+          if (h > 0) item.style.minHeight = `${Math.round(h)}px`;
+          item.classList.add('sortable-chosen-calm');
+          try {
+            handle.setPointerCapture(activePointerId);
+          } catch (_) {}
+          window.addEventListener('pointermove', onPointerMove);
+          window.addEventListener('pointerup', finishDrag);
+          window.addEventListener('pointercancel', finishDrag);
+        };
+
+        els.queueList.addEventListener('pointerdown', onPointerDown);
+        vanillaQueueDragCleanup = () => {
+          els.queueList.removeEventListener('pointerdown', onPointerDown);
+          window.removeEventListener('pointermove', onPointerMove);
+          window.removeEventListener('pointerup', finishDrag);
+          window.removeEventListener('pointercancel', finishDrag);
+        };
       }
 
       function initQueueSortable() {
         destroyQueueSortable();
-        if (typeof window.Sortable === 'undefined') return;
         if (activeQueueFilter === 'scheduled') return;
         if (!els.queueList || els.queueList.querySelectorAll('.list-item[data-draggable="1"]').length < 2) return;
+
+        if (typeof window.Sortable === 'undefined') {
+          initVanillaQueueDrag();
+          return;
+        }
 
         queueSortableInstance = new window.Sortable(els.queueList, {
           handle: '.drag-handle',
@@ -10801,7 +11081,6 @@
       }
 
       function openTrashModal() {
-        closeDrawerMenu(false);
         clearAllPendingDeleteConfirms(false);
         renderTrashModal();
         if (els.trashModalBody) els.trashModalBody.scrollTop = 0;
@@ -10987,7 +11266,10 @@
       }
 
       function openVaultModal(initialTab = 'queue', options = {}) {
-        closeDrawerMenu(false);
+        const drawerWasOpen = openLayerStack.includes('drawer') || els.drawerMenu.classList.contains('open');
+        if (drawerWasOpen) {
+          closeDrawerMenu(true);
+        }
         openReorderSlot = null;
         activeQueueFilter = 'all';
         clearAllPendingDeleteConfirms(false);
@@ -11009,7 +11291,11 @@
         renderVaultTexts();
         renderVaultLists();
         syncOverlayInlineState(els.vaultBackdrop, true);
-        pushLayerHistory('vault');
+        if (drawerWasOpen) {
+          replaceLayerHistory('drawer', 'vault');
+        } else {
+          pushLayerHistory('vault');
+        }
         if (restored && (initialTab === 'queue' || initialTab === 'pending')) {
           showCalmToast(t('draftRestoredToast'));
         }
@@ -11031,7 +11317,10 @@
       }
 
       function openDrawerMenu() {
-        closeTaskPickerModal(false);
+        const pickerWasOpen = openLayerStack.includes('taskPicker') || els.taskPickerBackdrop.classList.contains('open');
+        if (pickerWasOpen) {
+          closeTaskPickerModal(true);
+        }
         openReorderSlot = null;
         setAvatarConfirmState(false, false);
         renderDrawerMenuTexts();
@@ -11040,7 +11329,11 @@
         els.hamburgerBtn.classList.add('is-open');
         els.hamburgerBtn.setAttribute('aria-expanded', 'true');
         document.body.classList.add('menu-scroll-locked');
-        pushLayerHistory('drawer');
+        if (pickerWasOpen) {
+          replaceLayerHistory('taskPicker', 'drawer');
+        } else {
+          pushLayerHistory('drawer');
+        }
       }
 
       function closeDrawerMenu(fromPopstate = false) {
@@ -11188,20 +11481,7 @@
 
       els.drawerVersionBadge.addEventListener('click', (e) => {
         e.stopPropagation();
-        openDevNotesModal();
-      });
-
-      els.drawerDevLabel.addEventListener('click', (e) => {
-        e.stopPropagation();
-        openDevNotesModal();
-      });
-
-      els.drawerDevLabel.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          e.stopPropagation();
-          openDevNotesModal();
-        }
+        checkAppUpdate(true);
       });
 
       els.devNotesCard.addEventListener('click', (e) => {
@@ -11441,16 +11721,20 @@
       els.saveBackupFileBtn.addEventListener('click', async (e) => {
         e.stopPropagation();
         const baseName = sanitizeFilenameBase(els.exportFilenameInput.value);
-        closeExportBackupModal(false);
-        await saveBackupWithSystemPicker(baseName);
+        const result = await saveBackupWithSystemPicker(baseName);
+        if (result === 'saved') {
+          closeExportBackupModal(false);
+        }
       });
 
       els.exportFilenameInput.addEventListener('keydown', async (e) => {
         if (e.key === 'Enter') {
           e.preventDefault();
           const baseName = sanitizeFilenameBase(els.exportFilenameInput.value);
-          closeExportBackupModal(false);
-          await saveBackupWithSystemPicker(baseName);
+          const result = await saveBackupWithSystemPicker(baseName);
+          if (result === 'saved') {
+            closeExportBackupModal(false);
+          }
         }
       });
 
@@ -11981,6 +12265,216 @@ els.draftSubtaskTitleInput.addEventListener('input', () => {
       });
 
       /* =========================================
+         10B. USER-CONSENT APP UPDATE CHECKER (version.json, 1.2s Timeout)
+         ========================================= */
+      let pendingUpdateInfo = null;
+      let deferredUpdateVersion = '';
+      let isApplyingAppUpdate = false;
+
+      function compareSemver(a, b) {
+        const pa = String(a || '').replace(/^v/i, '').split('.').map(n => parseInt(n, 10) || 0);
+        const pb = String(b || '').replace(/^v/i, '').split('.').map(n => parseInt(n, 10) || 0);
+        const len = Math.max(pa.length, pb.length, 3);
+        for (let i = 0; i < len; i++) {
+          const va = pa[i] || 0;
+          const vb = pb[i] || 0;
+          if (va > vb) return 1;
+          if (va < vb) return -1;
+        }
+        return 0;
+      }
+
+      function syncAppUpdateBannerTexts() {
+        if (!els.appUpdateWrap || !pendingUpdateInfo) return;
+        if (els.appUpdateText) {
+          const ver = pendingUpdateInfo.version || '';
+          const size = pendingUpdateInfo.size || '';
+          const metaStr = size ? `(v${ver} • ~${size})` : `(v${ver})`;
+          els.appUpdateText.textContent = '';
+          const prefixNode = document.createTextNode(
+            (state.lang === 'en' ? 'New update available ' : 'يتوفر تحديث جديد ')
+          );
+          const metaSpan = document.createElement('span');
+          metaSpan.setAttribute('dir', 'ltr');
+          metaSpan.style.direction = 'ltr';
+          metaSpan.style.unicodeBidi = 'isolate';
+          metaSpan.style.display = 'inline-flex';
+          metaSpan.style.alignItems = 'center';
+          metaSpan.style.gap = '0.28em';
+          if (size) {
+            const vPart = document.createElement('span');
+            vPart.textContent = `(v${ver}`;
+            const dotPart = document.createElement('span');
+            dotPart.textContent = '•';
+            const sPart = document.createElement('span');
+            sPart.textContent = `~${size})`;
+            metaSpan.appendChild(vPart);
+            metaSpan.appendChild(dotPart);
+            metaSpan.appendChild(sPart);
+          } else {
+            metaSpan.textContent = `(v${ver})`;
+          }
+          els.appUpdateText.appendChild(prefixNode);
+          els.appUpdateText.appendChild(metaSpan);
+        }
+        if (els.appUpdateNowBtn && !isApplyingAppUpdate) {
+          els.appUpdateNowBtn.textContent = t('updateNowBtn');
+        }
+        if (els.appUpdateLaterBtn) {
+          els.appUpdateLaterBtn.textContent = t('updateLaterBtn');
+        }
+      }
+
+      function showAppUpdateBanner(info) {
+        pendingUpdateInfo = info;
+        syncAppUpdateBannerTexts();
+        if (els.appUpdateWrap) {
+          els.appUpdateWrap.hidden = false;
+        }
+        if (els.drawerVersionBadge) {
+          els.drawerVersionBadge.classList.add('has-update-dot');
+        }
+      }
+
+      function dismissAppUpdateBannerLater() {
+        if (pendingUpdateInfo && pendingUpdateInfo.version) {
+          deferredUpdateVersion = pendingUpdateInfo.version;
+        }
+        if (els.appUpdateWrap) {
+          els.appUpdateWrap.hidden = true;
+        }
+        if (els.drawerVersionBadge && pendingUpdateInfo) {
+          els.drawerVersionBadge.classList.add('has-update-dot');
+        }
+      }
+
+      async function checkAppUpdate(isManual = false) {
+        const isHttp = window.location
+          && typeof window.location.protocol === 'string'
+          && window.location.protocol.startsWith('http');
+        if (!isHttp) {
+          if (isManual) showCalmToast(t('updateLocalFileToast'));
+          return;
+        }
+
+        const controller = typeof AbortController === 'function' ? new AbortController() : null;
+        const timer = controller ? setTimeout(() => controller.abort(), 1200) : null;
+
+        try {
+          const res = await fetch('./version.json', {
+            cache: 'no-store',
+            signal: controller ? controller.signal : undefined
+          });
+          if (timer) clearTimeout(timer);
+          if (!res || !res.ok) {
+            if (isManual) showCalmToast(t('updateCheckFailedToast'));
+            return;
+          }
+          const data = await res.json();
+          const remoteVer = data && data.v ? String(data.v).replace(/^v/i, '').trim() : '';
+          const remoteSize = data && data.size ? String(data.size).trim() : '';
+          if (!remoteVer) {
+            if (isManual) showCalmToast(t('updateCheckFailedToast'));
+            return;
+          }
+
+          if (compareSemver(remoteVer, APP_VERSION) > 0) {
+            const info = { version: remoteVer, size: remoteSize };
+            pendingUpdateInfo = info;
+            if (els.drawerVersionBadge) {
+              els.drawerVersionBadge.classList.add('has-update-dot');
+            }
+            if (isManual || deferredUpdateVersion !== remoteVer) {
+              showAppUpdateBanner(info);
+            }
+          } else {
+            pendingUpdateInfo = null;
+            deferredUpdateVersion = '';
+            if (els.appUpdateWrap) els.appUpdateWrap.hidden = true;
+            if (els.drawerVersionBadge) els.drawerVersionBadge.classList.remove('has-update-dot');
+            if (isManual) {
+              showCalmToast(I18N[state.lang].updateUpToDateToast(APP_VERSION));
+            }
+          }
+        } catch (_) {
+          if (timer) clearTimeout(timer);
+          if (isManual) {
+            showCalmToast(t('updateCheckFailedToast'));
+          }
+        }
+      }
+
+      async function applyPendingAppUpdate() {
+        if (isApplyingAppUpdate) return;
+        isApplyingAppUpdate = true;
+        if (els.appUpdateNowBtn) {
+          els.appUpdateNowBtn.disabled = true;
+          els.appUpdateNowBtn.textContent = t('updateUpdatingBtn');
+        }
+        if (els.appUpdateLaterBtn) {
+          els.appUpdateLaterBtn.disabled = true;
+        }
+
+        try {
+          let cacheUpdated = false;
+          if ('serviceWorker' in navigator) {
+            const reg = await navigator.serviceWorker.getRegistration('./').catch(() => null)
+              || await navigator.serviceWorker.getRegistration().catch(() => null);
+            if (reg && typeof reg.update === 'function') {
+              await reg.update().catch(() => {});
+            }
+            const swTarget = (reg && (reg.active || reg.waiting || reg.installing)) || navigator.serviceWorker.controller;
+            if (swTarget && typeof MessageChannel === 'function') {
+              cacheUpdated = await new Promise((resolve) => {
+                const channel = new MessageChannel();
+                const timeoutId = setTimeout(() => resolve(false), 12000);
+                channel.port1.onmessage = (evt) => {
+                  clearTimeout(timeoutId);
+                  resolve(Boolean(evt && evt.data && evt.data.ok));
+                };
+                try {
+                  swTarget.postMessage({ type: 'FOCUSSPOT_UPDATE_CACHE' }, [channel.port2]);
+                } catch (_) {
+                  clearTimeout(timeoutId);
+                  resolve(false);
+                }
+              });
+            }
+          }
+
+          if (!cacheUpdated) {
+            const freshIndex = await fetch('./index.html', { cache: 'no-store' });
+            if (!freshIndex || !freshIndex.ok) {
+              throw new Error('Update fetch failed');
+            }
+          }
+
+          window.location.reload();
+        } catch (_) {
+          isApplyingAppUpdate = false;
+          if (els.appUpdateNowBtn) {
+            els.appUpdateNowBtn.disabled = false;
+            els.appUpdateNowBtn.textContent = t('updateNowBtn');
+          }
+          if (els.appUpdateLaterBtn) {
+            els.appUpdateLaterBtn.disabled = false;
+          }
+          showCalmToast(t('updateApplyFailedToast'));
+        }
+      }
+
+      if (els.appUpdateNowBtn) {
+        els.appUpdateNowBtn.addEventListener('click', () => {
+          applyPendingAppUpdate();
+        });
+      }
+      if (els.appUpdateLaterBtn) {
+        els.appUpdateLaterBtn.addEventListener('click', () => {
+          dismissAppUpdateBannerLater();
+        });
+      }
+
+      /* =========================================
          11. INITIALIZATION
          ========================================= */
       if (
@@ -12024,6 +12518,9 @@ els.draftSubtaskTitleInput.addEventListener('input', () => {
       if (state.theme === 'soft') {
         triggerSoftWelcomeOverlay();
       }
+      setTimeout(() => {
+        checkAppUpdate(false);
+      }, 600);
     })();
   </script>
 </body>

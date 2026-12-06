@@ -1,4 +1,4 @@
-const CACHE_NAME = 'focusspot-v2.5.0';
+const CACHE_NAME = 'focusspot-v2.5.1';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -27,17 +27,56 @@ self.addEventListener('fetch', (event) => {
   const reqUrl = new URL(event.request.url);
   if (reqUrl.origin !== self.location.origin) return;
 
-  event.respondWith(
-    fetch(event.request)
-      .then((networkResponse) => {
-        if (networkResponse && networkResponse.status === 200) {
-          const cloned = networkResponse.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, cloned)).catch(() => {});
-        }
-        return networkResponse;
-      })
-      .catch(() => caches.match(event.request).then((cached) => cached || caches.match('./index.html')))
-  );
+  if (reqUrl.pathname.endsWith('/version.json') || reqUrl.pathname === '/version.json') {
+    event.respondWith(fetch(event.request, { cache: 'no-store' }));
+    return;
+  }
+
+  event.respondWith((async () => {
+    const cache = await caches.open(CACHE_NAME);
+    const cached = await cache.match(event.request, { ignoreSearch: event.request.mode === 'navigate' });
+    if (cached) return cached;
+
+    if (event.request.mode === 'navigate') {
+      const cachedIndex = (await cache.match('./index.html')) || (await cache.match('./'));
+      if (cachedIndex) return cachedIndex;
+    }
+
+    try {
+      const networkResponse = await fetch(event.request);
+      if (networkResponse && networkResponse.status === 200) {
+        cache.put(event.request, networkResponse.clone()).catch(() => {});
+      }
+      return networkResponse;
+    } catch (err) {
+      const fallback = (await cache.match('./index.html')) || (await cache.match('./'));
+      if (fallback) return fallback;
+      throw err;
+    }
+  })());
+});
+
+self.addEventListener('message', (event) => {
+  if (!event.data || event.data.type !== 'FOCUSSPOT_UPDATE_CACHE') return;
+  const port = event.ports && event.ports[0];
+  event.waitUntil((async () => {
+    try {
+      const cache = await caches.open(CACHE_NAME);
+      const freshEntries = await Promise.all(
+        CORE_ASSETS.map(async (asset) => {
+          const res = await fetch(asset, { cache: 'no-store' });
+          if (!res || !res.ok) {
+            throw new Error('Failed to fetch ' + asset);
+          }
+          return [asset, res];
+        })
+      );
+      await Promise.all(freshEntries.map(([asset, res]) => cache.put(asset, res)));
+      if (port) port.postMessage({ ok: true });
+    } catch (_) {
+      if (port) port.postMessage({ ok: false });
+    }
+  })());
 });
 
 self.addEventListener('notificationclick', (event) => {
