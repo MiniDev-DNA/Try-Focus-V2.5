@@ -1,0 +1,26 @@
+{
+  "name": "نقطة تركيز | FocusSpot",
+  "short_name": "FocusSpot",
+  "description": "FocusSpot — Start Focusing Now. منظم مهام وتركيز بسيط يعمل أوفلاين بالكامل مع ربط بتقويم الهاتف.",
+  "id": "./focusspot-app",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "theme_color": "#0b1320",
+  "background_color": "#0b1320",
+  "icons": [
+    {
+      "src": "./icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

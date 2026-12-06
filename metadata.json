@@ -1,0 +1,8 @@
+{
+  "name": "Remix نقطة تركيز | FocusSpot V2.5",
+  "description": "تطبيق خفيف ومنظم لإدارة المهام والتركيز يعمل أوفلاين بالكامل مع ثيمات مريحة للعين وربط تلقائي بتقويم الهاتف.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
