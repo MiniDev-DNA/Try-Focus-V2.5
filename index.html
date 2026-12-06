@@ -1,4 +1,4 @@
-<!-- V2.5.1 -->
+<!-- V2.6.0 -->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl" data-theme="navy">
 <head>
@@ -2718,6 +2718,17 @@
       unicode-bidi: isolate;
     }
 
+    .export-actions-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+
+    .export-actions-stack > button {
+      width: 100%;
+      min-height: 44px;
+    }
+
     /* Trash Modal & Backup Import Choice Modal */
     .trash-toolbar {
       display: flex;
@@ -3766,7 +3777,7 @@
         <!-- 6. Sidebar Footer: Developer Signature & Version Update Trigger -->
         <div class="drawer-footer" id="drawerFooter">
           <span class="drawer-dev-label is-static" id="drawerDevLabel" dir="auto">تطوير MiniDev <span class="drawer-emoji-iso">🧑🏻‍💻</span></span>
-          <button type="button" class="drawer-version-badge" id="drawerVersionBadge" dir="ltr">v2.5.1</button>
+          <button type="button" class="drawer-version-badge" id="drawerVersionBadge" dir="ltr">v2.6.0</button>
         </div>
       </div>
     </div>
@@ -3978,10 +3989,14 @@
           </div>
         </div>
 
-        <div class="form-actions">
-          <button type="button" class="btn-primary" style="width: 100%;" id="saveBackupFileBtn">
+        <div class="export-actions-stack">
+          <button type="button" class="btn-primary" id="saveBackupFileBtn">
             <svg viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
             <span id="saveBackupFileText">حفظ النسخة الاحتياطية</span>
+          </button>
+          <button type="button" class="btn-soft-action" id="shareBackupFileBtn">
+            <svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.59 13.51 6.83 3.98M15.41 6.51l-6.82 3.98"/></svg>
+            <span id="shareBackupFileText">مشاركة ملف النسخة</span>
           </button>
         </div>
       </div>
@@ -4264,17 +4279,17 @@
       const DEVELOPER_NOTES_TEXT_EN = `• The "📅 Sync with Phone Calendar" toggle adapts to your device: it opens the Share Sheet on iPhone and downloads a clean (\u2066.ics\u2069) reminder prefixed with (FocusSpot -) on Android & PC—with dual alerts (30 min before and at event time). You can toggle it off temporarily when batch-adding tasks.
 • All tasks and templates stay 100% local on your device without accounts or servers. Export a JSON backup periodically for peace of mind.`;
 
-      const DEVELOPER_UPDATES_TEXT = `• فتح سجل المحذوفات فوق القائمة الجانبية كطبقة فرعية بحيث يعود بك الإغلاق أو الرجوع خطوة واحدة إلى القائمة بأمان دون الخروج من التطبيق.
-• تحسين ترتيب حفظ النسخة الاحتياطية JSON للحفاظ على صلاحية اختيار مكان الحفظ، وإزالة روابط الشبكة الحاجزة مع تفعيل الفتح اللحظي من الكاش وتنبيه التحديث الذكي بموافقتك.`;
+      const DEVELOPER_UPDATES_TEXT = `• إضافة زر «مشاركة ملف النسخة» داخل نافذة تصدير النسخة الاحتياطية لإرسال ملف JSON مباشرة عبر تطبيقات المشاركة أو تنزيله كبديل سلس.
+• فتح سجل المحذوفات فوق القائمة الجانبية كطبقة فرعية، وتحسين حفظ النسخة الاحتياطية مع الفتح اللحظي أوفلاين وتنبيه التحديث الذكي بموافقتك.`;
 
-      const DEVELOPER_UPDATES_TEXT_EN = `• Trash History now opens cleanly above the sidebar drawer so closing or pressing Back returns one step to the drawer without leaving the app.
-• Improved JSON backup save ordering to preserve file-picker activation, removed render-blocking external links for instant offline-first launch, and added user-consent update checking.`;
+      const DEVELOPER_UPDATES_TEXT_EN = `• Added a "Share Backup File" button inside the JSON Backup Export modal to share your .json backup directly or download cleanly as fallback.
+• Trash History opens cleanly above the sidebar drawer, alongside direct Save File activation, instant offline caching, and user-consent update checks.`;
       /* ===================================================================== */
 
       /* =========================================
          1. CENTRAL THEMES REGISTRY, TRANSLATIONS & CONFIG
          ========================================= */
-      const APP_VERSION = '2.5.1';
+      const APP_VERSION = '2.6.0';
       const DEV_PORTFOLIO_URL = '';
 
       const THEMES = {
@@ -4301,7 +4316,7 @@
           rotateLeftCropAria: 'تدوير يسار 90 درجة',
           saveCropBtn: '✓ تم',
           devByPrefix: 'تطوير MiniDev',
-          versionBadgeText: 'v2.5.1',
+          versionBadgeText: 'v2.6.0',
           updateAvailableBanner: (ver, size) => size ? `يتوفر تحديث جديد (v${ver} • ~${size})` : `يتوفر تحديث جديد (v${ver})`,
           updateNowBtn: 'تحديث الآن',
           updateUpdatingBtn: 'جاري التحديث...',
@@ -4352,8 +4367,11 @@
           exportModalTitle: 'تصدير نسخة احتياطية',
           exportFilenameLabel: 'اسم ملف النسخة الاحتياطية',
           saveBackupFileText: 'حفظ النسخة الاحتياطية',
+          shareBackupFileText: 'مشاركة ملف النسخة',
           importBackupText: 'استعادة',
           exportSuccessMsg: 'تم حفظ نسخة المهام والقوالب الاحتياطية بنجاح.',
+          exportShareSuccessMsg: 'تمت مشاركة ملف النسخة الاحتياطية بنجاح.',
+          exportShareFallbackMsg: 'المشاركة المباشرة غير مدعومة هنا — تم تنزيل ملف النسخة الاحتياطية (.json).',
           importSuccessMsg: 'تمت استعادة بيانات المهام والقوالب بنجاح.',
           importInvalidMsg: 'ملف النسخة الاحتياطية غير صالح أو تالف.',
           restoredToQueueToast: 'تم استرجاع المهمة',
@@ -4599,7 +4617,7 @@
           rotateLeftCropAria: 'Rotate left 90 degrees',
           saveCropBtn: '✓ Done',
           devByPrefix: 'Developed by MiniDev',
-          versionBadgeText: 'v2.5.1',
+          versionBadgeText: 'v2.6.0',
           updateAvailableBanner: (ver, size) => size ? `New update available (v${ver} • ~${size})` : `New update available (v${ver})`,
           updateNowBtn: 'Update Now',
           updateUpdatingBtn: 'Updating...',
@@ -4650,8 +4668,11 @@
           exportModalTitle: 'Export Backup',
           exportFilenameLabel: 'Backup file name',
           saveBackupFileText: 'Save Backup',
+          shareBackupFileText: 'Share Backup File',
           importBackupText: 'Import',
           exportSuccessMsg: 'Tasks & templates backup saved successfully.',
+          exportShareSuccessMsg: 'Backup file shared successfully.',
+          exportShareFallbackMsg: 'Direct file sharing is unavailable here — downloaded the .json backup file instead.',
           importSuccessMsg: 'Tasks & templates data restored successfully.',
           importInvalidMsg: 'Invalid or corrupted backup file.',
           restoredToQueueToast: 'Task restored',
@@ -7043,6 +7064,8 @@
         exportFilenameInput: document.getElementById('exportFilenameInput'),
         saveBackupFileBtn: document.getElementById('saveBackupFileBtn'),
         saveBackupFileText: document.getElementById('saveBackupFileText'),
+        shareBackupFileBtn: document.getElementById('shareBackupFileBtn'),
+        shareBackupFileText: document.getElementById('shareBackupFileText'),
 
         menuThemesTitle: document.getElementById('menuThemesTitle'),
         themeOptionsGrid: document.getElementById('themeOptionsGrid'),
@@ -9313,12 +9336,15 @@
 
       function closeExportBackupModal(fromPopstate = false) {
         syncOverlayInlineState(els.exportModalBackdrop, false);
+        if (document.activeElement && els.exportModalBackdrop && els.exportModalBackdrop.contains(document.activeElement)) {
+          document.activeElement.blur();
+        }
         if (!fromPopstate) {
           popLayerHistorySilent('export');
         }
       }
 
-      function triggerDirectJsonDownload(fileBaseName, jsonStr) {
+      function triggerDirectJsonDownload(fileBaseName, jsonStr, customMsg) {
         const blob = new Blob([jsonStr], { type: 'application/json;charset=utf-8' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
@@ -9328,7 +9354,9 @@
         a.click();
         document.body.removeChild(a);
         setTimeout(() => URL.revokeObjectURL(url), 1000);
-        showBackupNotice(t('exportSuccessMsg'), false);
+        const noticeMsg = customMsg || t('exportSuccessMsg');
+        showBackupNotice(noticeMsg, false);
+        showCalmToast(noticeMsg);
       }
 
       async function saveBackupWithSystemPicker(fileBaseName) {
@@ -9350,6 +9378,7 @@
             await writable.write(jsonStr);
             await writable.close();
             showBackupNotice(t('exportSuccessMsg'), false);
+            showCalmToast(t('exportSuccessMsg'));
             return 'saved';
           } catch (err) {
             if (err && err.name === 'AbortError') {
@@ -9359,6 +9388,34 @@
         }
 
         triggerDirectJsonDownload(fileBaseName, jsonStr);
+        return 'saved';
+      }
+
+      async function shareBackupJsonFile(fileBaseName) {
+        const jsonStr = buildTasksBackupJson();
+        const fileName = `${fileBaseName}.json`;
+
+        try {
+          const jsonFile = new File([jsonStr], fileName, { type: 'application/json;charset=utf-8' });
+          const canShareFiles = typeof navigator.share === 'function' && (
+            typeof navigator.canShare !== 'function' || navigator.canShare({ files: [jsonFile] })
+          );
+          if (canShareFiles) {
+            await navigator.share({
+              files: [jsonFile],
+              title: fileName
+            });
+            showBackupNotice(t('exportShareSuccessMsg'), false);
+            showCalmToast(t('exportShareSuccessMsg'));
+            return 'saved';
+          }
+        } catch (err) {
+          if (err && err.name === 'AbortError') {
+            return 'cancelled';
+          }
+        }
+
+        triggerDirectJsonDownload(fileBaseName, jsonStr, t('exportShareFallbackMsg'));
         return 'saved';
       }
 
@@ -9609,6 +9666,9 @@
         els.exportModalTitle.textContent = t('exportModalTitle');
         els.exportFilenameLabel.textContent = t('exportFilenameLabel');
         els.saveBackupFileText.textContent = t('saveBackupFileText');
+        if (els.shareBackupFileText) {
+          els.shareBackupFileText.textContent = t('shareBackupFileText');
+        }
         els.importBackupText.textContent = t('importBackupText');
 
         if (els.softWelcomeOverlay) {
@@ -11726,6 +11786,17 @@
           closeExportBackupModal(false);
         }
       });
+
+      if (els.shareBackupFileBtn) {
+        els.shareBackupFileBtn.addEventListener('click', async (e) => {
+          e.stopPropagation();
+          const baseName = sanitizeFilenameBase(els.exportFilenameInput.value);
+          const result = await shareBackupJsonFile(baseName);
+          if (result === 'saved') {
+            closeExportBackupModal(false);
+          }
+        });
+      }
 
       els.exportFilenameInput.addEventListener('keydown', async (e) => {
         if (e.key === 'Enter') {
